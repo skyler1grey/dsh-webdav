@@ -76,7 +76,9 @@ pnpm add dsh-webdav-sync
 
 `id` 是配置表单寻址用的 composition entry id（浏览器半边里的 `PLUGIN_ENTRY_ID` 与它一致），`name` 必须等于已安装的包名 —— 浏览器 bundle 按这个名字注册。上面这段就是包内 `cordis.patch.yml` 的全部内容（`package.json` 的 `dsh.bundle.patch` 指向它），所以走 DSH 的 bundle 机制安装时会带上这一行；手动装则需要自己加。
 
-包信息：`dsh-webdav-sync`，当前版本 `1.3.3`，MIT。
+包信息：`dsh-webdav-sync`，当前版本 `1.3.4-dsh030.1`（DSH 0.3 适配，见 [0091](docs/decisions/0091-dsh-0-3-compatibility.md)），MIT。
+
+本仓库是个人 fork，适配 0.3 的版本只发布在 [GitHub Release](https://github.com/skyler1grey/dsh-webdav/releases)，不推送 npm。下载附件 `dsh-webdav-sync-1.3.4-dsh030.1.tgz` 后，在 profile 目录执行 `pnpm add <tgz 路径>`（或在插件页填写附件下载链接）即可安装。
 
 ### v1.3.3 更新
 
