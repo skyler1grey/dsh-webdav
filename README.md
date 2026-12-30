@@ -76,9 +76,17 @@ pnpm add dsh-webdav-sync
 
 `id` 是配置表单寻址用的 composition entry id（浏览器半边里的 `PLUGIN_ENTRY_ID` 与它一致），`name` 必须等于已安装的包名 —— 浏览器 bundle 按这个名字注册。上面这段就是包内 `cordis.patch.yml` 的全部内容（`package.json` 的 `dsh.bundle.patch` 指向它），所以走 DSH 的 bundle 机制安装时会带上这一行；手动装则需要自己加。
 
-包信息：`dsh-webdav-sync`，当前版本 `1.3.4-dsh030.1`（DSH 0.3 适配，见 [0091](docs/decisions/0091-dsh-0-3-compatibility.md)），MIT。
+包信息：`dsh-webdav-sync`，当前版本 `1.3.5-dsh040.1`（DSH 0.4 适配，见 [0092](docs/decisions/0092-dsh-0-4-compatibility.md)），MIT。
 
-本仓库是个人 fork，适配 0.3 的版本只发布在 [GitHub Release](https://github.com/skyler1grey/dsh-webdav/releases)，不推送 npm。下载附件 `dsh-webdav-sync-1.3.4-dsh030.1.tgz` 后，在 profile 目录执行 `pnpm add <tgz 路径>`（或在插件页填写附件下载链接）即可安装。
+本仓库是个人 fork，适配 0.4 的版本只发布在 [GitHub Release](https://github.com/skyler1grey/dsh-webdav/releases)，不推送 npm。下载附件 `dsh-webdav-sync-1.3.5-dsh040.1.tgz` 后，在 profile 目录执行 `pnpm add <tgz 路径>`（或在插件页填写附件下载链接）即可安装。
+
+### DSH 0.4 兼容性
+
+- 当前 `1.3.5-dsh040.1` 面向 DSH `0.4.0-rc.1` 及 0.4.x；`@deepseek-ai/dsh-host-webserver` 与 `@deepseek-ai/dsh-settings` 的 peer 依赖都声明为 `^0.4.0-rc.1`。仍在使用 0.3 或更早版本的机器请留在 `1.3.4-dsh030.1`。
+- 对照 0.4 官方升级说明和实际包类型逐项核对：`ctx.webServer.register`（精确路由，`auth` 默认 `required`）、`settings.configure({ auto: false }, ctx.fiber)`、客户端 `settings.section`、`plugins.bundle.config`、`configForms` 与 UI primitives 均未发生破坏性变化。因此 `src/` 只补充了兼容性说明注释，没有改同步引擎、路由语义、配置结构或状态格式。
+- 开发依赖全部切到 `0.4.0-rc.1`，`@deepseek-ai/cordis` 用 `4.3.0`、`@deepseek-ai/schemastery` 用 `3.21.0`，与桌面端运行时一致；`pnpm-lock.yaml` 重建，宿主输出和 `lib/client.js` 都用 0.4 类型重新构建。
+- 验证结果：`pnpm typecheck` 通过，`pnpm test` 为 30 个测试文件通过、2 个跳过，799 项测试通过 / 80 项跳过 / 0 失败；`pnpm build:all` 成功。当前 DSH `0.4.0-rc.1` 桌面 profile 装本地打包 tgz 后，bundle 与插件行均为 active；`/plugin/webdav-sync/status` 和 `/plugin/webdav-sync/config` 已注册（未带会话凭据时返回 401，而不是未匹配路径的 403），日志中没有版本不兼容或加载失败。
+- 完整取舍与风险见 [0092](docs/decisions/0092-dsh-0-4-compatibility.md)。以后 DSH 0.5 或 0.4 正式版发布时仍需复测；升级流程是：先更新 peer/dev 依赖与 lockfile，重建客户端，跑类型检查和全量测试，再在真实 profile 中确认插件 active 与设置页可用。
 
 ### v1.3.3 更新
 
