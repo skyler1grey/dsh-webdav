@@ -12,6 +12,12 @@
  * patch is itself one of the things that travels, so a password put there would
  * be uploaded by the next sync. It lives in the profile's
  * `.dsh-webdav-sync/sync.json`, mode 0600, beside the state and the cache.
+ *
+ * DSH 0.4 compatibility (ADR 0092): the host surfaces used below — an exact
+ * WebServer route with its default session authentication and
+ * `settings.configure({ auto: false }, ownerFiber)` — did not change from 0.3.
+ * The declared support window lives in package.json; update this note only
+ * after re-checking the WebServer and Settings contracts against a newer DSH.
  */
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -291,9 +297,11 @@ export function apply(ctx: Context, config: Config = {}): void {
     return engineFor(paths, config, credentialPort(ctx))
   }
 
-  // In dsh 0.1.7+, the settings service projects volatile Config fields into
-  // forms. auto: false tells the host this plugin ships its own card, which the
-  // browser half registers as `plugins.bundle.config`.
+  // In dsh 0.1.7+ (including 0.4), the settings service projects volatile
+  // Config fields into forms. auto: false tells the host this plugin ships its
+  // own card, which the browser half registers as `plugins.bundle.config`.
+  // DSH addresses that presentation policy by the owning Fiber, so pass this
+  // plugin's `ctx.fiber`, not the injected context's.
   ctx.inject(['settings'], (settingsCtx) => {
     settingsCtx.effect(
       () => settingsCtx.settings.configure({ auto: false }, ctx.fiber),
@@ -388,6 +396,9 @@ export function apply(ctx: Context, config: Config = {}): void {
       const method = path === ROUTE_STATUS ? 'GET' : 'POST'
       webCtx.effect(
         () =>
+          // DSH 0.4 defaults WebRoute.auth to `required`. Keep that default:
+          // the browser half is same-origin and sends the session credential,
+          // while an unauthenticated caller receives 401, not an open route.
           webCtx.webServer.register({
             kind: 'exact',
             path,

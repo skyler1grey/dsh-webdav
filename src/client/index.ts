@@ -12,6 +12,11 @@
  * Settings page is registered unconditionally, because it is the page a user
  * opens when something is wrong and it must still be there to say so.
  *
+ * DSH 0.4 keeps both slot contracts (`settings.section` and keyed
+ * `plugins.bundle.config`) and the `configForms` descriptor API. When the DSH
+ * peer range moves, rebuild this half against the new type declarations first;
+ * only rewrite the registration if those contracts have actually changed.
+ *
  * @module webdav-sync/client
  */
 
